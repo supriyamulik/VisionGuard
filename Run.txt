@@ -1,0 +1,7 @@
+cd "C:\Program Files\mosquitto"
+mosquitto -v -c mosquitto.conf
+
+ipconfig
+
+cd python
+python detect.py

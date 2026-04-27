@@ -1,0 +1,6 @@
+opencv-python
+inference-sdk
+firebase-admin
+paho-mqtt
+numpy
+python-dotenv

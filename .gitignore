@@ -1,0 +1,32 @@
+# Environment
+myenv/
+.env
+venv/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDEs
+.vscode/
+.idea/
+
+# Binaries & Executables
+*.exe
+*.bin
+min_cost_path
+min_cost_path.exe
+
+# Project Specific
+snapshots/
+temp_frame.jpg
+python/serviceAccountKey.json
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

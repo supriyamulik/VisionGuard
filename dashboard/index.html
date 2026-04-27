@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionGuard — Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo">
+            <span class="logo-icon">🛡️</span>
+            <span class="logo-text">VisionGuard</span>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active" onclick="showPage('overview')">
+                📊 Overview
+            </a>
+            <a href="#" class="nav-item" onclick="showPage('events')">
+                ⚡ Live Events
+            </a>
+            <a href="#" class="nav-item" onclick="showPage('analytics')">
+                📈 Analytics
+            </a>
+            <a href="#" class="nav-item" onclick="showPage('gate')">
+                🚧 Gate Control
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="connection-status">
+                <span class="dot" id="conn-dot"></span>
+                <span id="conn-text">Connecting...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <!-- TOP BAR -->
+        <div class="topbar">
+            <div>
+                <h1 id="page-title">Overview</h1>
+                <p id="last-updated">Last updated: —</p>
+            </div>
+            <div class="topbar-right">
+                <span id="current-time"></span>
+            </div>
+        </div>
+
+        <!-- OVERVIEW PAGE -->
+        <div id="page-overview" class="page active">
+
+            <!-- STAT CARDS -->
+            <div class="cards">
+                <div class="card">
+                    <div class="card-icon" style="background:#00ff8822;">📊</div>
+                    <div class="card-info">
+                        <div class="card-label">Compliance Rate</div>
+                        <div class="card-value" id="compliance-rate" style="color:#00ff88;">—%</div>
+                    </div>
+                    <div class="card-trend" id="compliance-trend">—</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background:#4488ff22;">👷</div>
+                    <div class="card-info">
+                        <div class="card-label">Total Scanned</div>
+                        <div class="card-value" id="total-scanned" style="color:#4488ff;">—</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background:#ff444422;">⚠️</div>
+                    <div class="card-info">
+                        <div class="card-label">Violations</div>
+                        <div class="card-value" id="total-violations" style="color:#ff4444;">—</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background:#ffaa0022;">🚧</div>
+                    <div class="card-info">
+                        <div class="card-label">Gate Status</div>
+                        <div class="card-value" id="gate-status" style="font-size:1.2rem;">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Detection History</h3>
+                        <span class="chart-sub">Pass vs Fail events</span>
+                    </div>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Compliance Split</h3>
+                        <span class="chart-sub">Overall ratio</span>
+                    </div>
+                    <canvas id="pieChart"></canvas>
+                    <div class="pie-legend">
+                        <span><span class="dot-green"></span> Compliant</span>
+                        <span><span class="dot-red"></span> Violations</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECENT EVENTS -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>Recent Events</h3>
+                    <span class="live-badge">● LIVE</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Result</th>
+                            <th>Violation Type</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="events-tbody">
+                        <tr>
+                            <td colspan="4" class="empty-row">
+                                Waiting for events...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EVENTS PAGE -->
+        <div id="page-events" class="page">
+            <div class="table-card" style="margin-top:0;">
+                <div class="table-header">
+                    <h3>All Detection Events</h3>
+                    <span class="live-badge">● LIVE</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Result</th>
+                            <th>Violation Type</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-events-tbody">
+                        <tr>
+                            <td colspan="4" class="empty-row">
+                                Waiting for events...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ANALYTICS PAGE -->
+        <div id="page-analytics" class="page">
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Violation Breakdown</h3>
+                        <span class="chart-sub">By violation type</span>
+                    </div>
+                    <canvas id="violationChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Detection Trend</h3>
+                        <span class="chart-sub">Hourly analysis</span>
+                    </div>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            <div class="cards" style="margin-top:20px;">
+                <div class="card">
+                    <div class="card-icon" style="background:#00ff8822;">✅</div>
+                    <div class="card-info">
+                        <div class="card-label">Total Passed</div>
+                        <div class="card-value" id="total-passed" style="color:#00ff88;">—</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background:#ff444422;">❌</div>
+                    <div class="card-info">
+                        <div class="card-label">Total Failed</div>
+                        <div class="card-value" id="total-failed" style="color:#ff4444;">—</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="background:#4488ff22;">📋</div>
+                    <div class="card-info">
+                        <div class="card-label">Most Common Violation</div>
+                        <div class="card-value" id="common-violation" style="font-size:1rem; color:#4488ff;">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GATE CONTROL PAGE -->
+        <div id="page-gate" class="page">
+            <div class="gate-control-card">
+                <h2>Manual Gate Control</h2>
+                <p style="color:#555; margin-bottom:30px;">
+                    Override gate manually for testing or emergency
+                </p>
+                <div class="gate-buttons">
+                    <button class="btn-open" onclick="manualGate('PASS')">
+                        🟢 Open Gate
+                    </button>
+                    <button class="btn-close" onclick="manualGate('FAIL')">
+                        🔴 Close Gate
+                    </button>
+                </div>
+                <div class="gate-status-display">
+                    <div class="gate-status-label">Current Status</div>
+                    <div id="gate-status-big">—</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
